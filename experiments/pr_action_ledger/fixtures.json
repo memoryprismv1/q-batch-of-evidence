@@ -98,7 +98,6 @@
         },
         {
           "event_id": "cmux-ci-27569700073",
-          "timestamp": "2026-06-11T22:00:00Z",
           "event_type": "ci_verification",
           "target_id": "remote-split-must-not-return-false-error",
           "evidence_for_artifact_id": "c09e0eea624f0335bfd1382a79f64d758f405080",
