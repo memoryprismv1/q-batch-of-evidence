@@ -38,6 +38,16 @@ class PrActionLedgerBenchmarkTests(unittest.TestCase):
         result = evaluate_obligation(altered, "remote-split-must-not-return-false-error")
         self.assertEqual(result["status"], "committed_unverified")
 
+    def test_ci_on_an_older_head_does_not_verify_current_revision(self):
+        case = json.loads(json.dumps(self.cases["cmux-5553-remote-split-fix"]))
+        for event in case["events"]:
+            if event["event_type"] == "manual_verification":
+                event["evidence_for_artifact_id"] = "unrelated-artifact"
+            if event["event_type"] == "ci_verification":
+                event["verified_head_sha"] = "older-head"
+        result = evaluate_obligation(case, "remote-split-must-not-return-false-error")
+        self.assertEqual(result["status"], "committed_unverified")
+
     def test_review_on_earlier_head_requires_revalidation_not_assumed_dismissed(self):
         case = self.cases["synthetic-approval-followed-by-new-head"]
         result = evaluate_review_freshness(case)
