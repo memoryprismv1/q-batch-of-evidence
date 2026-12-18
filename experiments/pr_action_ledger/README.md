@@ -32,7 +32,7 @@ Source event IDs, dates, artifact SHAs and URLs are retained in fixtures.json. T
 From the repository root:
 
 ```bash
-python -m unittest tests.test_pr_action_ledger_benchmark -v
+python -m unittest discover -s tests -p 'test_pr_action_ledger_benchmark.py' -v
 python -m experiments.pr_action_ledger.benchmark_run --output /path/to/new-benchmark-output
 ```
 
