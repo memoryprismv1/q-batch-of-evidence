@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0",
+  "benchmark_id": "pr-action-ledger-v1",
+  "claim_boundary": "Curated event records test evidence-linking and state derivation. They do not test automatic extraction from raw GitHub prose or establish universal GitHub review policy.",
+  "cases": [
+    {
+      "case_id": "ruff-10416-rule-name-followup",
+      "source": {
+        "type": "public_github_pr",
+        "url": "https://github.com/astral-sh/ruff/pull/10416",
+        "repository": "astral-sh/ruff",
+        "pr_number": 10416
+      },
+      "current_head_sha": "d3d93d7d816c4c567b442bce745f348afa5f0dff",
+      "obligation_ids": [
+        "rename-human-friendly-rule-names"
+      ],
+      "events": [
+        {
+          "event_id": "ruff-comment-2126080134",
+          "timestamp": "2024-05-23T02:34:04Z",
+          "event_type": "commitment_made",
+          "target_id": "rename-human-friendly-rule-names",
+          "actor": "author",
+          "source_url": "https://github.com/astral-sh/ruff/pull/10416#issuecomment-2126080134",
+          "summary": "Author says they will update the rule names."
+        },
+        {
+          "event_id": "ruff-comment-2126097449",
+          "timestamp": "2024-05-23T02:57:32Z",
+          "event_type": "obligation_deferred",
+          "target_id": "rename-human-friendly-rule-names",
+          "actor": "author",
+          "source_url": "https://github.com/astral-sh/ruff/pull/10416#issuecomment-2126097449",
+          "summary": "Author withdraws that part from this PR and says the work should be a separate PR."
+        },
+        {
+          "event_id": "ruff-comment-2191905233",
+          "timestamp": "2024-06-26T14:49:52Z",
+          "event_type": "follow_up_requested",
+          "target_id": "rename-human-friendly-rule-names",
+          "actor": "reviewer",
+          "source_url": "https://github.com/astral-sh/ruff/pull/10416#issuecomment-2191905233",
+          "summary": "After merge, reviewer suggests the rename as a follow-up."
+        }
+      ],
+      "expected": {
+        "obligation_status": {
+          "rename-human-friendly-rule-names": "deferred"
+        },
+        "review_freshness": {}
+      }
+    },
+    {
+      "case_id": "cmux-5553-remote-split-fix",
+      "source": {
+        "type": "public_github_pr",
+        "url": "https://github.com/manaflow-ai/cmux/pull/5553",
+        "repository": "manaflow-ai/cmux",
+        "pr_number": 5553
+      },
+      "current_head_sha": "c690dc74f0d6ba880a4e6f6955b5846f1539ec93",
+      "obligation_ids": [
+        "remote-split-must-not-return-false-error"
+      ],
+      "events": [
+        {
+          "event_id": "cmux-comment-4682787969",
+          "timestamp": "2026-06-11T16:36:26Z",
+          "event_type": "obligation_opened",
+          "target_id": "remote-split-must-not-return-false-error",
+          "actor": "reporter",
+          "source_url": "https://github.com/manaflow-ai/cmux/pull/5553#issuecomment-4682787969",
+          "summary": "Reporter says a remote split succeeds but the socket/CLI path returns internal_error, risking duplicate panes on retry."
+        },
+        {
+          "event_id": "cmux-comment-4683934984",
+          "timestamp": "2026-06-11T18:55:44Z",
+          "event_type": "fix_committed",
+          "target_id": "remote-split-must-not-return-false-error",
+          "actor": "author",
+          "artifact_id": "c09e0eea624f0335bfd1382a79f64d758f405080",
+          "related_artifact_ids": [
+            "d7e5a52dccf1edc79c03713e744b29ede0465264"
+          ],
+          "source_url": "https://github.com/manaflow-ai/cmux/pull/5553#issuecomment-4683934984",
+          "summary": "Author reports the fix and regression test, live verification of exactly one remote pane, and validation before remote mutation."
+        },
+        {
+          "event_id": "cmux-review-4480870371",
+          "timestamp": "2026-06-11T21:51:35Z",
+          "event_type": "manual_verification",
+          "target_id": "remote-split-must-not-return-false-error",
+          "evidence_for_artifact_id": "c09e0eea624f0335bfd1382a79f64d758f405080",
+          "actor": "reviewer",
+          "source_url": "https://github.com/manaflow-ai/cmux/pull/5553#pullrequestreview-4480870371",
+          "summary": "Formal reviewer approval says the targeted regression was locally verified."
+        },
+        {
+          "event_id": "cmux-ci-27569700073",
+          "event_type": "ci_verification",
+          "target_id": "remote-split-must-not-return-false-error",
+          "evidence_for_artifact_id": "c09e0eea624f0335bfd1382a79f64d758f405080",
+          "verified_head_sha": "c690dc74f0d6ba880a4e6f6955b5846f1539ec93",
+          "actor": "github_actions",
+          "source_url": "https://github.com/manaflow-ai/cmux/actions/runs/27569700073",
+          "summary": "Final PR head CI run succeeded."
+        }
+      ],
+      "expected": {
+        "obligation_status": {
+          "remote-split-must-not-return-false-error": "verified"
+        },
+        "review_freshness": {}
+      }
+    },
+    {
+      "case_id": "synthetic-approval-followed-by-new-head",
+      "source": {
+        "type": "synthetic_control_case",
+        "note": "Deliberately constructed boundary case; not a claim about a real repository."
+      },
+      "current_head_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "obligation_ids": [],
+      "events": [
+        {
+          "event_id": "synthetic-review-1",
+          "timestamp": "2026-01-01T10:00:00Z",
+          "event_type": "review_approved",
+          "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source_ref": "synthetic"
+        },
+        {
+          "event_id": "synthetic-push-2",
+          "timestamp": "2026-01-01T10:05:00Z",
+          "event_type": "head_advanced",
+          "new_head_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_ref": "synthetic"
+        }
+      ],
+      "expected": {
+        "obligation_status": {},
+        "review_freshness": {
+          "synthetic-review-1": "revision_mismatch_requires_revalidation"
+        }
+      }
+    }
+  ]
+}
