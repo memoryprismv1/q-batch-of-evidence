@@ -7,6 +7,21 @@ from __future__ import annotations
 from typing import Any
 
 
+def _verification_supports_action(
+    event: dict[str, Any], action: dict[str, Any], case: dict[str, Any]
+) -> bool:
+    if event.get("evidence_for_artifact_id") != action.get("artifact_id"):
+        return False
+    if event.get("event_type") == "ci_verification":
+        # A green run on an older/different head cannot verify the current PR revision.
+        return bool(
+            event.get("verified_head_sha")
+            and case.get("current_head_sha")
+            and event["verified_head_sha"] == case["current_head_sha"]
+        )
+    return True
+
+
 def evaluate_obligation(case: dict[str, Any], obligation_id: str) -> dict[str, Any]:
     """Derive obligation state using explicit target/evidence links only."""
     events = [
@@ -18,7 +33,7 @@ def evaluate_obligation(case: dict[str, Any], obligation_id: str) -> dict[str, A
     deferred_index = None
     reopened_index = None
     commitments: list[str] = []
-    actions: list[dict[str, Any]] = []
+    actions: list[tuple[int, dict[str, Any]]] = []
     verifications: list[dict[str, Any]] = []
 
     for index, event in enumerate(events):
@@ -30,21 +45,28 @@ def evaluate_obligation(case: dict[str, Any], obligation_id: str) -> dict[str, A
         elif kind == "obligation_reopened":
             reopened_index = index
         elif kind in {"action_committed", "fix_committed"}:
-            actions.append(event)
+            actions.append((index, event))
         elif kind in {"verification", "manual_verification", "ci_verification"}:
             verifications.append(event)
 
-    if deferred_index is not None and (reopened_index is None or reopened_index < deferred_index):
+    # A deferral remains in force until explicitly reopened or followed by
+    # a new action on that same obligation. A nearby comment is never enough.
+    action_after_deferral = any(
+        deferred_index is not None and index > deferred_index
+        for index, _ in actions
+    )
+    reopened_after_deferral = (
+        deferred_index is not None and reopened_index is not None
+        and reopened_index > deferred_index
+    )
+    if deferred_index is not None and not action_after_deferral and not reopened_after_deferral:
         status = "deferred"
     elif actions:
-        verified_artifacts = {
-            event.get("evidence_for_artifact_id")
-            for event in verifications
-            if event.get("evidence_for_artifact_id")
-        }
-        status = "verified" if any(
-            action.get("artifact_id") in verified_artifacts for action in actions
-        ) else "committed_unverified"
+        verified_actions = [
+            action for _, action in actions
+            if any(_verification_supports_action(event, action, case) for event in verifications)
+        ]
+        status = "verified" if verified_actions else "committed_unverified"
     elif commitments:
         status = "committed_not_executed"
     else:
@@ -54,7 +76,7 @@ def evaluate_obligation(case: dict[str, Any], obligation_id: str) -> dict[str, A
         "obligation_id": obligation_id,
         "status": status,
         "commitment_event_ids": commitments,
-        "action_artifact_ids": [action.get("artifact_id") for action in actions],
+        "action_artifact_ids": [action.get("artifact_id") for _, action in actions],
         "verification_event_ids": [event["event_id"] for event in verifications],
         "deferred_event_id": events[deferred_index]["event_id"] if deferred_index is not None else None,
         "reopened_event_id": events[reopened_index]["event_id"] if reopened_index is not None else None,
